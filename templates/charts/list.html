@@ -1,0 +1,104 @@
+{% extends "base.html" %} {% block title %}图表列表{% endblock %} {% block
+content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-bar-chart"></i> 图表列表</h2>
+  <a href="/charts/create" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> 创建图表
+  </a>
+</div>
+
+<div class="row">
+  {% if charts|length == 0 %}
+  <div class="col-12">
+    <div class="text-center py-5">
+      <p class="text-muted">暂无图表，点击上方按钮创建第一个图表吧！</p>
+    </div>
+  </div>
+  {% else %} {% for chart in charts %}
+  <div class="col-md-4 mb-3">
+    <div class="card h-100">
+      <div
+        class="card-header d-flex justify-content-between align-items-center"
+      >
+        <h6 class="mb-0 text-truncate">{{ chart.name }}</h6>
+        <span class="badge bg-info">{{ chart.chart_type }}</span>
+      </div>
+      <div class="card-body">
+        <div style="height: 200px">
+          <canvas id="chart-{{ chart.id }}"></canvas>
+        </div>
+        {% if chart.description %}
+        <p class="text-muted small mt-2">{{ chart.description }}</p>
+        {% endif %}
+      </div>
+      <div class="card-footer">
+        <div class="d-flex justify-content-between">
+          <a href="/charts/{{ chart.id }}" class="btn btn-sm btn-info">
+            <i class="bi bi-eye"></i> 查看
+          </a>
+          {% if user and chart.user_id == user.id %}
+          <button
+            class="btn btn-sm btn-danger btn-delete"
+            data-id="{{ chart.id }}"
+          >
+            <i class="bi bi-trash"></i> 删除
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %} {% endif %}
+</div>
+{% endblock %} {% block extra_scripts %}
+<script src="/static/js/chart-builder.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const chartData = {{ charts | tojson | safe }};
+      chartData.forEach(function(chart) {
+          try {
+              const config = typeof chart.config_json === 'string' ? JSON.parse(chart.config_json) : chart.config_json;
+              const ctx = document.getElementById('chart-' + chart.id);
+              if (!ctx) return;
+              new Chart(ctx, {
+                  type: config.type || 'bar',
+                  data: {
+                      labels: config.labels || [],
+                      datasets: [{
+                          label: config.title || chart.name,
+                          data: config.data || [],
+                          backgroundColor: ['#0d6efd','#198754','#ffc107','#dc3545','#0dcaf0','#6f42c1','#fd7e14','#20c997','#d63384','#adb5bd'],
+                          borderColor: '#0d6efd',
+                          borderWidth: 1
+                      }]
+                  },
+                  options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                      plugins: {
+                          legend: { display: false },
+                          title: { display: true, text: config.title || '' }
+                      }
+                  }
+              });
+          } catch(e) {
+              console.error('Chart render error:', e);
+          }
+      });
+  });
+
+  document.querySelectorAll('.btn-delete').forEach(btn => {
+      btn.addEventListener('click', async function() {
+          const id = this.dataset.id;
+          if (!confirm('确认删除此图表吗？')) return;
+          try {
+              const resp = await fetch('/charts/api/' + id, { method: 'DELETE' });
+              const data = await resp.json();
+              if (data.success) window.location.reload();
+          } catch(err) {
+              alert('删除出错');
+          }
+      });
+  });
+</script>
+{% endblock %}

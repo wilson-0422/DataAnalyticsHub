@@ -1,0 +1,176 @@
+{% extends "base.html" %} {% block title %}创建报表{% endblock %} {% block
+content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-file-earmark-text"></i> 创建报表</h2>
+  <a href="/reports/" class="btn btn-outline-secondary">返回列表</a>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-gear"></i> 报表配置</h5>
+      </div>
+      <div class="card-body">
+        <div id="reportAlert" class="alert alert-danger d-none"></div>
+        <form id="reportForm">
+          <div class="mb-3">
+            <label for="reportTitle" class="form-label"
+              >报表标题 <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="reportTitle"
+              required
+              placeholder="例如：2024年度销售分析报告"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="reportDesc" class="form-label">描述</label>
+            <textarea
+              class="form-control"
+              id="reportDesc"
+              rows="2"
+              placeholder="报表描述（可选）"
+            ></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="reportContent" class="form-label"
+              >内容 (Markdown/文本)</label
+            >
+            <textarea
+              class="form-control"
+              id="reportContent"
+              rows="4"
+              placeholder="报表正文内容..."
+            ></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">选择图表</label>
+            <div id="chartSelection" class="row">
+              {% if charts|length == 0 %}
+              <p class="text-muted">
+                暂无可用图表，请先<a href="/charts/create">创建图表</a>
+              </p>
+              {% else %} {% for chart in charts %}
+              <div class="col-md-4 mb-2">
+                <div class="form-check">
+                  <input
+                    class="form-check-input chart-checkbox"
+                    type="checkbox"
+                    value="{{ chart.id }}"
+                    id="chart-{{ chart.id }}"
+                  />
+                  <label class="form-check-label" for="chart-{{ chart.id }}">
+                    {{ chart.name }}
+                    <span class="badge bg-info">{{ chart.chart_type }}</span>
+                  </label>
+                </div>
+              </div>
+              {% endfor %} {% endif %}
+            </div>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="reportPublic" />
+            <label class="form-check-label" for="reportPublic"
+              >公开此报表</label
+            >
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle"></i> 创建报表
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-info-circle"></i> 报表说明</h5>
+      </div>
+      <div class="card-body">
+        <p>报表可以将多个图表组合在一起，形成一份完整的数据分析报告。</p>
+        <ul>
+          <li>选择要包含的图表</li>
+          <li>添加文字描述和分析</li>
+          <li>设置公开分享</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">
+        <h5><i class="bi bi-bar-chart"></i> 已选图表</h5>
+      </div>
+      <div class="card-body">
+        <ul id="selectedCharts" class="list-group list-group-flush">
+          <li class="text-muted">暂未选择图表</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script>
+  document.querySelectorAll('.chart-checkbox').forEach((cb) => {
+    cb.addEventListener('change', function () {
+      const list = document.getElementById('selectedCharts')
+      const checked = document.querySelectorAll('.chart-checkbox:checked')
+      if (checked.length === 0) {
+        list.innerHTML = '<li class="text-muted">暂未选择图表</li>'
+      } else {
+        list.innerHTML = ''
+        checked.forEach((c) => {
+          const label = document
+            .querySelector('label[for="' + c.id + '"]')
+            .textContent.trim()
+          list.innerHTML += '<li class="list-group-item">' + label + '</li>'
+        })
+      }
+    })
+  })
+
+  document
+    .getElementById('reportForm')
+    .addEventListener('submit', async function (e) {
+      e.preventDefault()
+      const alertEl = document.getElementById('reportAlert')
+      alertEl.classList.add('d-none')
+
+      const chartIds = []
+      document.querySelectorAll('.chart-checkbox:checked').forEach((cb) => {
+        chartIds.push(parseInt(cb.value))
+      })
+
+      const content = {
+        description: document.getElementById('reportDesc').value,
+        body: document.getElementById('reportContent').value,
+      }
+
+      try {
+        const resp = await fetch('/reports/api', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: document.getElementById('reportTitle').value,
+            description: document.getElementById('reportDesc').value,
+            content_json: JSON.stringify(content),
+            chart_ids: chartIds,
+            is_public: document.getElementById('reportPublic').checked,
+          }),
+        })
+        const data = await resp.json()
+        if (resp.ok && data.success) {
+          window.location.href = '/reports/' + data.report.id
+        } else {
+          alertEl.textContent = data.detail || '创建失败'
+          alertEl.classList.remove('d-none')
+        }
+      } catch (err) {
+        alertEl.textContent = '网络错误'
+        alertEl.classList.remove('d-none')
+      }
+    })
+</script>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %} {% block title %}SQL 查询构建器{% endblock %} {% block
+content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-terminal"></i> SQL 查询构建器</h2>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-code-slash"></i> 编写 SQL 查询</h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-2">
+          <label class="form-label">数据集表名参考</label>
+          <div id="schemaInfo" class="text-muted small mb-2">
+            <span id="schemaRef">选择数据集后显示表结构</span>
+          </div>
+        </div>
+        <div class="mb-3">
+          <textarea
+            id="sqlInput"
+            class="form-control font-monospace"
+            rows="6"
+            placeholder='SELECT * FROM "dataset_1" WHERE ...&#10;-- 使用双引号包裹表名，如 "dataset_1"'
+          ></textarea>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-success" id="executeBtn">
+            <i class="bi bi-play-fill"></i> 执行查询
+          </button>
+          <button
+            class="btn btn-outline-primary"
+            id="saveBtn"
+            {%
+            if
+            not
+            user
+            %}disabled{%
+            endif
+            %}
+          >
+            <i class="bi bi-save"></i> 保存查询
+          </button>
+          <button class="btn btn-outline-secondary" id="clearBtn">
+            <i class="bi bi-eraser"></i> 清空
+          </button>
+          <span
+            id="execTime"
+            class="ms-auto align-self-center text-muted"
+          ></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div
+        class="card-header d-flex justify-content-between align-items-center"
+      >
+        <h5 class="mb-0"><i class="bi bi-table"></i> 查询结果</h5>
+        <span id="rowCount" class="text-muted"></span>
+      </div>
+      <div class="card-body p-0">
+        <div id="resultError" class="alert alert-danger m-2 d-none"></div>
+        <div
+          class="table-responsive"
+          id="resultTable"
+          style="max-height: 400px; overflow-y: auto"
+        >
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-arrow-up fs-1"></i>
+            <p>在上方输入 SQL 查询并执行</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-database"></i> 数据集</h5>
+      </div>
+      <div class="card-body">
+        <select id="datasetSelect" class="form-select mb-2">
+          <option value="">选择数据集查看结构</option>
+          {% for ds in datasets %}
+          <option value="{{ ds.id }}">
+            {{ ds.name }} (dataset_{{ ds.id }})
+          </option>
+          {% endfor %}
+        </select>
+        <div id="tableSchema" class="small"></div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">
+        <h5><i class="bi bi-bookmark"></i> 已保存的查询</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if queries|length == 0 %}
+        <div class="text-center py-3 text-muted">暂无保存的查询</div>
+        {% else %}
+        <div
+          class="list-group list-group-flush"
+          style="max-height: 300px; overflow-y: auto"
+        >
+          {% for q in queries %}
+          <a
+            href="/queries/{{ q.id }}"
+            class="list-group-item list-group-item-action"
+          >
+            <div class="fw-bold">{{ q.name }}</div>
+            <small class="text-muted text-truncate d-block"
+              >{{ q.sql_text[:60] }}</small
+            >
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">
+        <h5><i class="bi bi-clock-history"></i> 查询历史</h5>
+      </div>
+      <div class="card-body p-0">
+        <div
+          id="queryHistory"
+          class="list-group list-group-flush"
+          style="max-height: 250px; overflow-y: auto"
+        >
+          <div class="text-center py-3 text-muted">加载中...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "queries/_save_modal.html" %} {% endblock %} {% block extra_scripts
+%}
+<script src="/static/js/query-builder.js"></script>
+{% endblock %}

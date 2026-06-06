@@ -1,0 +1,47 @@
+<div class="modal fade" id="saveQueryModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-save"></i> 保存查询</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div id="saveAlert" class="alert alert-danger d-none"></div>
+        <div class="mb-3">
+          <label for="queryName" class="form-label">查询名称</label>
+          <input
+            type="text"
+            class="form-control"
+            id="queryName"
+            placeholder="例如：销售额统计"
+          />
+        </div>
+        <div class="mb-3">
+          <label for="queryDesc" class="form-label">描述</label>
+          <input
+            type="text"
+            class="form-control"
+            id="queryDesc"
+            placeholder="查询描述（可选）"
+          />
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="queryPublic" />
+          <label class="form-check-label" for="queryPublic">公开此查询</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          取消
+        </button>
+        <button type="button" class="btn btn-primary" id="confirmSaveBtn">
+          保存
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

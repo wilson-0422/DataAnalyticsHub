@@ -1,0 +1,110 @@
+{% extends "base.html" %} {% block title %}注册{% endblock %} {% block content
+%}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card shadow">
+      <div class="card-header bg-success text-white">
+        <h4 class="mb-0"><i class="bi bi-person-plus"></i> 用户注册</h4>
+      </div>
+      <div class="card-body">
+        <div id="registerAlert" class="alert alert-danger d-none"></div>
+        <form id="registerForm">
+          <div class="mb-3">
+            <label for="username" class="form-label">用户名</label>
+            <input
+              type="text"
+              class="form-control"
+              id="username"
+              name="username"
+              required
+              minlength="3"
+              placeholder="至少3个字符"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="email" class="form-label">邮箱</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              required
+              placeholder="请输入邮箱地址"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">密码</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              required
+              minlength="6"
+              placeholder="至少6个字符"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="confirmPassword" class="form-label">确认密码</label>
+            <input
+              type="password"
+              class="form-control"
+              id="confirmPassword"
+              required
+              minlength="6"
+              placeholder="请再次输入密码"
+            />
+          </div>
+          <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-person-plus"></i> 注册
+          </button>
+        </form>
+        <div class="mt-3 text-center">
+          <span class="text-muted">已有账号？</span>
+          <a href="/auth/login">立即登录</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script>
+  document
+    .getElementById('registerForm')
+    .addEventListener('submit', async function (e) {
+      e.preventDefault()
+      const alertEl = document.getElementById('registerAlert')
+      alertEl.classList.add('d-none')
+
+      const password = document.getElementById('password').value
+      const confirm = document.getElementById('confirmPassword').value
+      if (password !== confirm) {
+        alertEl.textContent = '两次输入的密码不一致'
+        alertEl.classList.remove('d-none')
+        return
+      }
+
+      try {
+        const resp = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            email: document.getElementById('email').value,
+            password: password,
+          }),
+        })
+        const data = await resp.json()
+        if (resp.ok) {
+          window.location.href = '/'
+        } else {
+          alertEl.textContent = data.detail || '注册失败'
+          alertEl.classList.remove('d-none')
+        }
+      } catch (err) {
+        alertEl.textContent = '网络错误，请稍后重试'
+        alertEl.classList.remove('d-none')
+      }
+    })
+</script>
+{% endblock %}

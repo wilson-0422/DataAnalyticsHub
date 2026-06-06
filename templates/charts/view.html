@@ -1,0 +1,130 @@
+{% extends "base.html" %} {% block title %}{{ chart.name }}{% endblock %} {%
+block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-bar-chart"></i> {{ chart.name }}</h2>
+  <div>
+    <a href="/reports/create" class="btn btn-outline-danger btn-sm">
+      <i class="bi bi-file-earmark-text"></i> 加入报表
+    </a>
+    <a href="/charts/" class="btn btn-outline-secondary btn-sm">返回列表</a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-graph-up"></i> 图表视图</h5>
+      </div>
+      <div class="card-body">
+        <div style="height: 450px; position: relative">
+          <canvas id="chartCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-info-circle"></i> 图表信息</h5>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm">
+          <tr>
+            <td>名称</td>
+            <td>{{ chart.name }}</td>
+          </tr>
+          <tr>
+            <td>类型</td>
+            <td><span class="badge bg-info">{{ chart.chart_type }}</span></td>
+          </tr>
+          <tr>
+            <td>描述</td>
+            <td>{{ chart.description or '无' }}</td>
+          </tr>
+          <tr>
+            <td>公开</td>
+            <td>{{ '是' if chart.is_public else '否' }}</td>
+          </tr>
+          <tr>
+            <td>创建时间</td>
+            <td>{{ chart.created_at }}</td>
+          </tr>
+        </table>
+
+        {% if user and chart.user_id == user.id %}
+        <button
+          class="btn btn-danger btn-sm w-100 mt-2"
+          id="deleteChartBtn"
+          data-id="{{ chart.id }}"
+        >
+          <i class="bi bi-trash"></i> 删除图表
+        </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script src="/static/js/chart-builder.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      try {
+          const rawConfig = {{ chart.config_json | tojson | safe }};
+          const config = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
+          const ctx = document.getElementById('chartCanvas');
+          const chartType = config.type || '{{ chart.chart_type }}';
+
+          const colors = ['#0d6efd','#198754','#ffc107','#dc3545','#0dcaf0','#6f42c1','#fd7e14','#20c997','#d63384','#adb5bd'];
+
+          new Chart(ctx, {
+              type: chartType,
+              data: {
+                  labels: config.labels || [],
+                  datasets: [{
+                      label: config.title || '{{ chart.name }}',
+                      data: config.data || [],
+                      backgroundColor: chartType === 'line' ? '#0d6efd' : colors,
+                      borderColor: '#0d6efd',
+                      borderWidth: 1,
+                      fill: chartType === 'line'
+                  }]
+              },
+              options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                      legend: { display: chartType !== 'bar' },
+                      title: { display: true, text: config.title || '{{ chart.name }}' }
+                  },
+                  scales: chartType === 'pie' || chartType === 'doughnut' || chartType === 'polarArea' ? {} : {
+                      y: {
+                          beginAtZero: true,
+                          title: { display: true, text: config.yLabel || '' }
+                      },
+                      x: {
+                          title: { display: true, text: config.xLabel || '' }
+                      }
+                  }
+              }
+          });
+      } catch(e) {
+          console.error('Chart render error:', e);
+          document.getElementById('chartCanvas').parentElement.innerHTML =
+              '<div class="text-center text-danger py-5">图表渲染失败: ' + e.message + '</div>';
+      }
+  });
+
+  document.getElementById('deleteChartBtn')?.addEventListener('click', async function() {
+      const id = this.dataset.id;
+      if (!confirm('确认删除此图表吗？')) return;
+      try {
+          const resp = await fetch('/charts/api/' + id, { method: 'DELETE' });
+          const data = await resp.json();
+          if (data.success) window.location.href = '/charts/';
+      } catch(err) {
+          alert('删除出错');
+      }
+  });
+</script>
+{% endblock %}

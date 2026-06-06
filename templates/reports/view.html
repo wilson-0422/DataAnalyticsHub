@@ -1,0 +1,97 @@
+{% extends "base.html" %} {% block title %}{{ report.title }}{% endblock %} {%
+block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-file-earmark-text"></i> {{ report.title }}</h2>
+  <div>
+    <a href="/reports/" class="btn btn-outline-secondary btn-sm">返回列表</a>
+  </div>
+</div>
+
+{% if report.description %}
+<div class="alert alert-info">{{ report.description }}</div>
+{% endif %} {% if report.content_json %}
+<div class="card mb-3">
+  <div class="card-header">
+    <h5><i class="bi bi-file-text"></i> 报告内容</h5>
+  </div>
+  <div class="card-body">
+    <div class="report-content">{{ report.content_json }}</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row">
+  <div class="col-12">
+    <h4><i class="bi bi-bar-chart"></i> 图表</h4>
+  </div>
+  {% if report.charts|length == 0 %}
+  <div class="col-12">
+    <div class="text-center py-4 text-muted">此报表暂无图表</div>
+  </div>
+  {% else %} {% for chart in report.charts %}
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-header">
+        <h6>{{ chart.name }}</h6>
+      </div>
+      <div class="card-body">
+        <div style="height: 350px; position: relative">
+          <canvas id="reportChart{{ chart.id }}"></canvas>
+        </div>
+        {% if chart.description %}
+        <p class="text-muted small mt-2">{{ chart.description }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %} {% endif %}
+</div>
+{% endblock %} {% block extra_scripts %}
+<script src="/static/js/chart-builder.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const report = {{ report | tojson | safe }};
+      const colors = ['#0d6efd','#198754','#ffc107','#dc3545','#0dcaf0','#6f42c1','#fd7e14','#20c997','#d63384','#adb5bd'];
+
+      if (report.charts) {
+          report.charts.forEach(function(chart) {
+              try {
+                  const config = typeof chart.config_json === 'string' ? JSON.parse(chart.config_json) : chart.config_json;
+                  const ctx = document.getElementById('reportChart' + chart.id);
+                  if (!ctx) return;
+                  const chartType = config.type || chart.chart_type || 'bar';
+
+                  new Chart(ctx, {
+                      type: chartType,
+                      data: {
+                          labels: config.labels || [],
+                          datasets: [{
+                              label: config.title || chart.name,
+                              data: config.data || [],
+                              backgroundColor: chartType === 'line' ? '#0d6efd' : colors,
+                              borderColor: '#0d6efd',
+                              borderWidth: 1,
+                              fill: chartType === 'line'
+                          }]
+                      },
+                      options: {
+                          responsive: true,
+                          maintainAspectRatio: false,
+                          plugins: {
+                              legend: { display: chartType !== 'bar' },
+                              title: { display: true, text: config.title || chart.name }
+                          },
+                          scales: chartType === 'pie' || chartType === 'doughnut' || chartType === 'polarArea' ? {} : {
+                              y: { beginAtZero: true },
+                              x: {}
+                          }
+                      }
+                  });
+              } catch(e) {
+                  console.error('Chart render error:', e);
+              }
+          });
+      }
+  });
+</script>
+{% endblock %}

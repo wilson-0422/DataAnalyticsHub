@@ -1,0 +1,121 @@
+{% extends "base.html" %} {% block title %}报表列表{% endblock %} {% block
+content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-file-earmark-text"></i> 报表列表</h2>
+  <a href="/reports/create" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> 创建报表
+  </a>
+</div>
+
+<div class="row">
+  {% if reports|length == 0 %}
+  <div class="col-12">
+    <div class="text-center py-5">
+      <p class="text-muted">暂无报表，点击上方按钮创建报表吧！</p>
+    </div>
+  </div>
+  {% else %} {% for report in reports %}
+  <div class="col-md-6 mb-3">
+    <div class="card h-100">
+      <div
+        class="card-header d-flex justify-content-between align-items-center"
+      >
+        <h5 class="mb-0">{{ report.title }}</h5>
+        {% if report.is_public %}
+        <span class="badge bg-success">公开</span>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if report.description %}
+        <p>{{ report.description }}</p>
+        {% endif %}
+        <div class="row">
+          {% for chart in report.charts[:2] %}
+          <div class="col-6">
+            <div style="height: 150px">
+              <canvas id="report-chart-{{ report.id }}-{{ chart.id }}"></canvas>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% if report.charts|length > 2 %}
+        <small class="text-muted"
+          >还有 {{ report.charts|length - 2 }} 个图表...</small
+        >
+        {% endif %}
+      </div>
+      <div class="card-footer">
+        <div class="d-flex justify-content-between">
+          <a href="/reports/{{ report.id }}" class="btn btn-sm btn-info">
+            <i class="bi bi-eye"></i> 查看
+          </a>
+          <small class="text-muted">{{ report.created_at }}</small>
+          {% if user and report.user_id == user.id %}
+          <button
+            class="btn btn-sm btn-danger btn-delete"
+            data-id="{{ report.id }}"
+          >
+            <i class="bi bi-trash"></i> 删除
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %} {% endif %}
+</div>
+{% endblock %} {% block extra_scripts %}
+<script src="/static/js/chart-builder.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+      const reports = {{ reports | tojson | safe }};
+      const colors = ['#0d6efd','#198754','#ffc107','#dc3545','#0dcaf0','#6f42c1','#fd7e14','#20c997','#d63384','#adb5bd'];
+
+      reports.forEach(function(report) {
+          if (report.charts) {
+              report.charts.forEach(function(chart) {
+                  try {
+                      const config = typeof chart.config_json === 'string' ? JSON.parse(chart.config_json) : chart.config_json;
+                      const canvasId = 'report-chart-' + report.id + '-' + chart.id;
+                      const ctx = document.getElementById(canvasId);
+                      if (!ctx) return;
+                      new Chart(ctx, {
+                          type: config.type || chart.chart_type || 'bar',
+                          data: {
+                              labels: config.labels || [],
+                              datasets: [{
+                                  label: config.title || chart.name,
+                                  data: config.data || [],
+                                  backgroundColor: colors,
+                                  borderColor: '#0d6efd',
+                                  borderWidth: 1
+                              }]
+                          },
+                          options: {
+                              responsive: true,
+                              maintainAspectRatio: false,
+                              plugins: {
+                                  legend: { display: false },
+                                  title: { display: true, text: config.title || chart.name || '', font: { size: 12 } }
+                              }
+                          }
+                      });
+                  } catch(e) {}
+              });
+          }
+      });
+  });
+
+  document.querySelectorAll('.btn-delete').forEach(btn => {
+      btn.addEventListener('click', async function() {
+          const id = this.dataset.id;
+          if (!confirm('确认删除此报表吗？')) return;
+          try {
+              const resp = await fetch('/reports/api/' + id, { method: 'DELETE' });
+              const data = await resp.json();
+              if (data.success) window.location.reload();
+          } catch(err) { alert('删除出错'); }
+      });
+  });
+</script>
+{% endblock %}

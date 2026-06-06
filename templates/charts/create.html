@@ -1,0 +1,119 @@
+{% extends "base.html" %} {% block title %}创建图表{% endblock %} {% block
+content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-bar-chart"></i> 创建图表</h2>
+  <a href="/charts/" class="btn btn-outline-secondary">返回列表</a>
+</div>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-gear"></i> 图表配置</h5>
+      </div>
+      <div class="card-body">
+        <div id="chartAlert" class="alert alert-danger d-none"></div>
+        <form id="chartForm">
+          <div class="mb-3">
+            <label for="chartName" class="form-label"
+              >图表名称 <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="chartName"
+              required
+              placeholder="例如：销售统计"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="chartDesc" class="form-label">描述</label>
+            <input
+              type="text"
+              class="form-control"
+              id="chartDesc"
+              placeholder="图表描述（可选）"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="chartType" class="form-label"
+              >图表类型 <span class="text-danger">*</span></label
+            >
+            <select class="form-select" id="chartType">
+              <option value="bar">柱状图</option>
+              <option value="line">折线图</option>
+              <option value="pie">饼图</option>
+              <option value="doughnut">环形图</option>
+              <option value="radar">雷达图</option>
+              <option value="polarArea">极地区域图</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="chartDataset" class="form-label">关联数据集</label>
+            <select class="form-select" id="chartDataset">
+              <option value="">不关联</option>
+              {% for ds in datasets %}
+              <option value="{{ ds.id }}">{{ ds.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="querySelect" class="form-label">关联查询</label>
+            <select class="form-select" id="querySelect">
+              <option value="">不关联</option>
+              {% for q in queries %}
+              <option value="{{ q.id }}">{{ q.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">数据输入</label>
+            <textarea
+              class="form-control font-monospace"
+              id="chartData"
+              rows="6"
+              placeholder='{
+  "labels": ["产品A", "产品B", "产品C"],
+  "data": [100, 200, 150]
+}'
+            ></textarea>
+            <div class="form-text">
+              JSON 格式: {"labels": [...], "data": [...]}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="chartTitle" class="form-label">图表标题</label>
+            <input
+              type="text"
+              class="form-control"
+              id="chartTitle"
+              placeholder="图表标题"
+            />
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="chartPublic" />
+            <label class="form-check-label" for="chartPublic">公开此图表</label>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-check-circle"></i> 创建图表
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-eye"></i> 预览</h5>
+      </div>
+      <div class="card-body">
+        <div id="chartPreview" style="height: 400px; position: relative">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script src="/static/js/chart-builder.js"></script>
+{% endblock %}

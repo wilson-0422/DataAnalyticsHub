@@ -1,0 +1,132 @@
+{% extends "base.html" %} {% block title %}仪表板{% endblock %} {% block content
+%}
+<div class="row mb-4">
+  <div class="col-12">
+    <h2><i class="bi bi-speedometer2"></i> 数据分析仪表板</h2>
+    <p class="text-muted">欢迎使用 DataAnalyticsHub，一站式数据分析平台</p>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-white bg-primary">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h5 class="card-title">数据集</h5>
+            <h2 id="datasetCount">-</h2>
+          </div>
+          <div class="fs-1"><i class="bi bi-database"></i></div>
+        </div>
+        <a href="/datasets/" class="text-white text-decoration-none"
+          >查看详情 <i class="bi bi-arrow-right"></i
+        ></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-success">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h5 class="card-title">查询</h5>
+            <h2 id="queryCount">-</h2>
+          </div>
+          <div class="fs-1"><i class="bi bi-terminal"></i></div>
+        </div>
+        <a href="/queries/builder" class="text-white text-decoration-none"
+          >查看详情 <i class="bi bi-arrow-right"></i
+        ></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-warning">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h5 class="card-title">图表</h5>
+            <h2 id="chartCount">-</h2>
+          </div>
+          <div class="fs-1"><i class="bi bi-bar-chart"></i></div>
+        </div>
+        <a href="/charts/" class="text-white text-decoration-none"
+          >查看详情 <i class="bi bi-arrow-right"></i
+        ></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-danger">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h5 class="card-title">报表</h5>
+            <h2 id="reportCount">-</h2>
+          </div>
+          <div class="fs-1"><i class="bi bi-file-earmark-text"></i></div>
+        </div>
+        <a href="/reports/" class="text-white text-decoration-none"
+          >查看详情 <i class="bi bi-arrow-right"></i
+        ></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-clock-history"></i> 快速操作</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-grid gap-2">
+          <a href="/datasets/upload" class="btn btn-outline-primary">
+            <i class="bi bi-cloud-upload"></i> 上传数据集
+          </a>
+          <a href="/queries/builder" class="btn btn-outline-success">
+            <i class="bi bi-terminal"></i> SQL 查询构建器
+          </a>
+          <a href="/charts/create" class="btn btn-outline-warning">
+            <i class="bi bi-bar-chart"></i> 创建图表
+          </a>
+          <a href="/reports/create" class="btn btn-outline-danger">
+            <i class="bi bi-file-earmark-text"></i> 创建报表
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5><i class="bi bi-info-circle"></i> 平台功能</h5>
+      </div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">
+            <i class="bi bi-check-circle text-success"></i> 支持 CSV/JSON
+            数据导入
+          </li>
+          <li class="list-group-item">
+            <i class="bi bi-check-circle text-success"></i> SQL 查询构建与执行
+          </li>
+          <li class="list-group-item">
+            <i class="bi bi-check-circle text-success"></i> 多种图表可视化
+            (柱状图/折线图/饼图)
+          </li>
+          <li class="list-group-item">
+            <i class="bi bi-check-circle text-success"></i> 报表生成与分享
+          </li>
+          <li class="list-group-item">
+            <i class="bi bi-check-circle text-success"></i> 用户认证与权限管理
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

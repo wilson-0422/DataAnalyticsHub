@@ -1,0 +1,80 @@
+{% extends "base.html" %} {% block title %}登录{% endblock %} {% block content
+%}
+<div class="row justify-content-center mt-5">
+  <div class="col-md-5">
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white">
+        <h4 class="mb-0"><i class="bi bi-box-arrow-in-right"></i> 用户登录</h4>
+      </div>
+      <div class="card-body">
+        <div id="loginAlert" class="alert alert-danger d-none"></div>
+        <form id="loginForm">
+          <div class="mb-3">
+            <label for="username" class="form-label">用户名</label>
+            <input
+              type="text"
+              class="form-control"
+              id="username"
+              name="username"
+              required
+              placeholder="请输入用户名"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">密码</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              required
+              placeholder="请输入密码"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-box-arrow-in-right"></i> 登录
+          </button>
+        </form>
+        <div class="mt-3 text-center">
+          <span class="text-muted">还没有账号？</span>
+          <a href="/auth/register">立即注册</a>
+        </div>
+        <div class="mt-2 text-center">
+          <small class="text-muted">默认管理员: admin / admin123</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script>
+  document
+    .getElementById('loginForm')
+    .addEventListener('submit', async function (e) {
+      e.preventDefault()
+      const alertEl = document.getElementById('loginAlert')
+      alertEl.classList.add('d-none')
+
+      try {
+        const resp = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value,
+          }),
+        })
+        const data = await resp.json()
+        if (resp.ok) {
+          window.location.href = '/'
+        } else {
+          alertEl.textContent = data.detail || '登录失败'
+          alertEl.classList.remove('d-none')
+        }
+      } catch (err) {
+        alertEl.textContent = '网络错误，请稍后重试'
+        alertEl.classList.remove('d-none')
+      }
+    })
+</script>
+{% endblock %}

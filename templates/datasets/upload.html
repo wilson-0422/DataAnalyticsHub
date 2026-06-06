@@ -1,0 +1,134 @@
+{% extends "base.html" %} {% block title %}上传数据集{% endblock %} {% block
+content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow">
+      <div class="card-header bg-primary text-white">
+        <h4 class="mb-0"><i class="bi bi-cloud-upload"></i> 上传数据集</h4>
+      </div>
+      <div class="card-body">
+        <div id="uploadAlert" class="alert alert-danger d-none"></div>
+        <div id="uploadSuccess" class="alert alert-success d-none"></div>
+
+        <form id="uploadForm" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label for="name" class="form-label"
+              >数据集名称 <span class="text-danger">*</span></label
+            >
+            <input
+              type="text"
+              class="form-control"
+              id="name"
+              name="name"
+              required
+              placeholder="例如：销售数据"
+            />
+          </div>
+          <div class="mb-3">
+            <label for="description" class="form-label">描述</label>
+            <textarea
+              class="form-control"
+              id="description"
+              name="description"
+              rows="2"
+              placeholder="数据集描述（可选）"
+            ></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="file" class="form-label"
+              >选择文件 <span class="text-danger">*</span></label
+            >
+            <input
+              type="file"
+              class="form-control"
+              id="file"
+              name="file"
+              accept=".csv,.json"
+              required
+            />
+            <div class="form-text">
+              支持 CSV (.csv) 和 JSON (.json) 格式，最大 10MB
+            </div>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary" id="uploadBtn">
+              <i class="bi bi-cloud-upload"></i> 上传
+            </button>
+            <a href="/datasets/" class="btn btn-outline-secondary">返回列表</a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">
+        <h5><i class="bi bi-info-circle"></i> 数据格式说明</h5>
+      </div>
+      <div class="card-body">
+        <h6>CSV 格式要求：</h6>
+        <pre class="bg-light p-2">
+name,age,city
+张三,25,北京
+李四,30,上海</pre
+        >
+        <h6>JSON 格式要求：</h6>
+        <pre class="bg-light p-2">
+[
+  {"name": "张三", "age": 25, "city": "北京"},
+  {"name": "李四", "age": 30, "city": "上海"}
+]</pre
+        >
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_scripts %}
+<script>
+  document
+    .getElementById('uploadForm')
+    .addEventListener('submit', async function (e) {
+      e.preventDefault()
+      const alertEl = document.getElementById('uploadAlert')
+      const successEl = document.getElementById('uploadSuccess')
+      const btn = document.getElementById('uploadBtn')
+      alertEl.classList.add('d-none')
+      successEl.classList.add('d-none')
+
+      btn.disabled = true
+      btn.innerHTML =
+        '<span class="spinner-border spinner-border-sm"></span> 上传中...'
+
+      const formData = new FormData()
+      formData.append('name', document.getElementById('name').value)
+      formData.append(
+        'description',
+        document.getElementById('description').value,
+      )
+      formData.append('file', document.getElementById('file').files[0])
+
+      try {
+        const resp = await fetch('/datasets/upload', {
+          method: 'POST',
+          body: formData,
+        })
+        const data = await resp.json()
+        if (resp.ok && data.success) {
+          successEl.textContent = '数据集上传成功！正在跳转...'
+          successEl.classList.remove('d-none')
+          setTimeout(() => {
+            window.location.href = `/datasets/${data.dataset_id}`
+          }, 1500)
+        } else {
+          alertEl.textContent = data.detail || '上传失败'
+          alertEl.classList.remove('d-none')
+        }
+      } catch (err) {
+        alertEl.textContent = '网络错误，请稍后重试'
+        alertEl.classList.remove('d-none')
+      } finally {
+        btn.disabled = false
+        btn.innerHTML = '<i class="bi bi-cloud-upload"></i> 上传'
+      }
+    })
+</script>
+{% endblock %}
